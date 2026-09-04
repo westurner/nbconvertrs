@@ -1730,7 +1730,7 @@ pub fn detect_input_format(path: &Path, source: &str) -> FormatId {
 fn notebook_from_json(source: &str) -> Result<NotebookV4, TransformError> {
     match nbformat::parse_notebook(source)? {
         Notebook::V4(notebook) => Ok(notebook),
-        Notebook::V4QuirksMode(notebook) => Ok(notebook.repair()),
+        Notebook::V4NonConformant(notebook) => Ok(notebook.repair()),
         Notebook::Legacy(notebook) => nbformat::upgrade_legacy_notebook(notebook)
             .map_err(|error| TransformError::Configuration(error.to_string())),
         Notebook::V3(notebook) => nbformat::upgrade_v3_notebook(notebook)
@@ -3173,7 +3173,7 @@ mod tests {
 
         let raw_json = r##"{"nbformat":4,"nbformat_minor":5,"metadata":{},"cells":[{"cell_type":"raw","metadata":{},"source":"raw"}]}"##;
         let raw = match nbformat::parse_notebook(raw_json).unwrap() {
-            Notebook::V4QuirksMode(notebook) => notebook.repair(),
+            Notebook::V4NonConformant(notebook) => notebook.repair(),
             _ => panic!("expected a repaired v4 notebook"),
         };
         assert!(notebook_to_markdown(&raw).contains("```{raw-cell}"));
