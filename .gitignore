@@ -33,3 +33,4 @@ fuzz/corpus/
 .tmp/
 
 
+docs/_build/
